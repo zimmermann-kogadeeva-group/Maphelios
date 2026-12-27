@@ -756,7 +756,7 @@ def regions_without_cov(mapping):
 
 
 def extract_features(feature, ranges_df, cov_threshold=1):
-    if feature.type != "gene":
+    if feature.type != "gene" or feature.type != "CDS":
         return {}
 
     gene_start = int(feature.location.start)
