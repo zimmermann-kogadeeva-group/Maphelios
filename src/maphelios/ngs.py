@@ -756,8 +756,6 @@ def regions_without_cov(mapping):
 
 
 def extract_features(feature, ranges_df, cov_threshold=1):
-    if feature.type != "gene" and feature.type != "CDS":
-        return {}
 
     gene_start = int(feature.location.start)
     gene_end = int(feature.location.end)
@@ -830,12 +828,19 @@ def plot_gene_orient(data, strand_col="strand", y_col="fraction", ax=None, **kwa
     return ax
 
 
-def get_genes_within_regions(genome, regions_df, cov_threshold=1):
+def get_genes_within_regions(genome, regions_df, cov_threshold=1, feature_types="gene"):
+
+    if feature_types is None:
+        feature_types = {"gene", "CDS"}
+    elif isinstance(feature_types, str):
+        feature_types = set([feature_types])
+
     return pd.DataFrame(
         [
             {"contig": chrom, **extract_features(feature, regions_df, cov_threshold)}
             for chrom, record in genome.items()
             for feature in record.features
+            if feature.type in feature_types
         ]
     ).dropna(subset="start")
 
